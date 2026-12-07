@@ -494,7 +494,7 @@ Panel de control con metricas generales.
 |--------|-----|-------------|--------|
 | GET | `/pagos` | Listar pagos | ADMIN |
 | GET | `/pagos?anio=2026&mes=7` | Filtrar por periodo | ADMIN |
-| GET | `/pagos/generar` | Generar pagos mensuales | ADMIN |
+| POST | `/pagos/generar` | Generar pagos mensuales | ADMIN |
 | GET | `/pagos/editar/{id}` | Formulario editar | ADMIN |
 | POST | `/pagos/guardar` | Guardar pago | ADMIN |
 | GET | `/pagos/ver/{id}` | Ver detalle | ADMIN |

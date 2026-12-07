@@ -4,7 +4,9 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -65,11 +67,14 @@ public class PagosController {
                 return "pagos";
     }
 
-    @GetMapping("/generar")
-    public String generarPagos() {
-
-        pagosService.generarPagosMensuales();
-
+    @PostMapping("/generar")
+    public String generarPagos(RedirectAttributes redirectAttributes) {
+        try {
+            pagosService.generarPagosMensuales();
+        } catch (DataIntegrityViolationException e) {
+            redirectAttributes.addFlashAttribute("error",
+                    "No se completó la generación. Revise los pagos existentes e inténtelo de nuevo.");
+        }
         return "redirect:/pagos";
     }
 
@@ -77,16 +82,22 @@ public class PagosController {
     public String editar(@PathVariable Long id, Model model) {
 
         Pagos pago = pagosService.buscarPorId(id);
+        if ("Anulado".equals(pago.getEstado())) {
+            return "redirect:/pagos";
+        }
         model.addAttribute("pago", pago);
 
         return "pagos-form";
     }
 
     @PostMapping("/guardar")
-    public String guardar(@ModelAttribute Pagos pago) {
-
-        pagosService.guardar(pago);
-
+    public String guardar(@ModelAttribute Pagos pago, RedirectAttributes redirectAttributes) {
+        try {
+            pagosService.guardar(pago);
+        } catch (IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+            return "redirect:/pagos";
+        }
         return "redirect:/pagos";
     }
 

@@ -46,16 +46,17 @@
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px;">
               <div class="form-group">
                 <label>Monto <button type="button" class="help-icon" data-help="pago.monto" aria-label="Ayuda"></button></label>
-                <input type="number" step="0.01" th:field="*{monto}" required />
+                <input type="number" min="0" step="0.01" th:field="*{monto}" required />
               </div>
 
               <div class="form-group">
                 <label>Estado <button type="button" class="help-icon" data-help="pago.estado" aria-label="Ayuda"></button></label>
                 <select th:field="*{estado}">
-                  <th:block th:if="${pago.estado != 'Pagado'}">
+                  <th:block th:if="${pago.estado == 'Pendiente' or pago.estado == 'Vencido'}">
                     <option th:value="${pago.estado}" th:text="${pago.estado}"></option>
                     <option value="Pagado">Pagado</option>
                   </th:block>
+                  <option th:if="${pago.estado == 'Anulado'}" value="Anulado">Anulado</option>
                   <th:block th:if="${pago.estado == 'Pagado'}">
                     <option value="Pagado">Pagado</option>
                     <option value="Anulado">Anulado</option>
