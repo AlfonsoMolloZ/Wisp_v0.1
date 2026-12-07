@@ -33,6 +33,17 @@ jobs:
       - name: Compilar y ejecutar pruebas
         run: bash ./mvnw -B verify
 
+      - name: Conservar informes de calidad y pruebas
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: calidad-pruebas-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            target/checkstyle-result.xml
+            target/surefire-reports/TEST-*.xml
+          if-no-files-found: warn
+          retention-days: 30
+
   docker:
     name: Publicar imagen
     needs: test
