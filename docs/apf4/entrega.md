@@ -2,11 +2,6 @@
 
 ## Responsabilidades para dos integrantes
 
-| Integrante | Antes de la presentación | Durante la presentación |
-|---|---|---|
-| Hussein | Implementar correcciones, pruebas, linter, commits, rama e Issues; preparar PR, documentar evidencia técnica | Crear el Issue de demostración, actualizar el tablero, trabajar en feature/demo, commit, push y PR |
-| Compañero | Revisar PR y realizar merge, confirmar secretos de Actions, Docker Hub y Render/Aiven; consolidar informe con diagramas y mockups | Revisar y aprobar PR, fusionar y mostrar ejecución de CI/CD y la nueva versión pública |
-
 La consigna del proyecto enumera tres roles para la simulación; al ser dos,
 el segundo integrante combina revisión/merge y DevOps. Confirmar esta adaptación
 con el docente antes de exponer. No simular un tercer integrante.
@@ -52,8 +47,8 @@ como artefactos de Actions durante 30 días (cuando existan).
 |---|---|---|
 | 0–2 | Hussein | Mostrar Wisp, módulos y arquitectura |
 | 2–5 | Hussein | Crear Issue de ajuste visual (por ejemplo, texto auxiliar del dashboard), mover a In progress, crear feature/demo, editar, commit, push y PR |
-| 5–8 | Compañero | Revisar diff, CI y criterios; aprobar con comentario técnico real; merge a main |
-| 8–13 | Compañero | Mostrar CI, resultados de calidad, publicación Docker, Render y confirmación de revisión |
+| 5–8 | Alfonso | Revisar diff, CI y criterios; aprobar con comentario técnico real; merge a main |
+| 8–13 | Alfonso | Mostrar CI, resultados de calidad, publicación Docker, Render y confirmación de revisión |
 | 13–15 | Ambos | Mostrar ajuste en URL pública, cerrar Issue/actualizar tablero y conclusiones |
 
 No crear feature/demo antes del examen si el docente espera verlo en directo.
