@@ -30,7 +30,11 @@ public class StockController {
     }
 
     @PostMapping("/guardar")
-    public String guardar(@ModelAttribute StockDto dto) {
+    public String guardar(@ModelAttribute("stock") StockDto dto, Model model) {
+        if (dto.getCantidad() == null || dto.getCantidad() < 0) {
+            model.addAttribute("error", "La cantidad no puede ser negativa ni estar vacía.");
+            return "stock-form";
+        }
         Stock s = toEntity(dto);
         stockRepo.save(s);
         return "redirect:/stock";

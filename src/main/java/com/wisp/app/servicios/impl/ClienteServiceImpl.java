@@ -176,6 +176,20 @@ public class ClienteServiceImpl implements ClienteService {
     }
 
     @Override
+    public void activarPorInstalacion(Long id) {
+        Cliente cliente = clienteRepository.findById(id).orElseThrow();
+        if ("Activo".equals(cliente.getEstado())) {
+            return;
+        }
+        if (!"Nuevo".equals(cliente.getEstado()) && !"Pendiente".equals(cliente.getEstado())) {
+            throw new IllegalArgumentException("El cliente no puede activarse mediante una instalación.");
+        }
+        cliente.setEstado("Activo");
+        cliente.setFechaSuspension(null);
+        clienteRepository.save(cliente);
+    }
+
+    @Override
     public void suspenderCliente(Long id) {
         Cliente cliente = clienteRepository.findById(id)
                 .orElseThrow();

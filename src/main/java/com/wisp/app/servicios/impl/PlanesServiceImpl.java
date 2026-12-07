@@ -32,6 +32,15 @@ public class PlanesServiceImpl implements PlanesService {
 
     @Override
     public Planes guardar(Planes plan) {
+        if (plan.getNombre() == null || plan.getNombre().isBlank()) {
+            throw new IllegalArgumentException("El nombre del plan es obligatorio.");
+        }
+        if (plan.getPrecio() == null || !Double.isFinite(plan.getPrecio()) || plan.getPrecio() < 0) {
+            throw new IllegalArgumentException("El precio debe ser un número no negativo.");
+        }
+        if (plan.getVelocidad() == null || plan.getVelocidad() < 1) {
+            throw new IllegalArgumentException("La velocidad debe ser mayor que cero.");
+        }
         return repository.save(plan);
     }
 

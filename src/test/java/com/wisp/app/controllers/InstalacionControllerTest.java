@@ -94,7 +94,7 @@ class InstalacionControllerTest {
         dto.setMetodoPago("Efectivo");
         dto.setObservacion("Instalar router");
 
-        String view = controller.guardar(dto);
+        String view = controller.guardar(dto, new org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap());
 
         ArgumentCaptor<Instalacion> captor = ArgumentCaptor.forClass(Instalacion.class);
         verify(instalacionRepository).save(captor.capture());
@@ -108,6 +108,31 @@ class InstalacionControllerTest {
     }
 
     @Test
+    void rechazaClienteSuspendidoAlCrearInstalacion() {
+        Cliente cliente = cliente(5L, "Suspendido", "Av. Siempre 123");
+        when(clienteService.obtenerClientePorId(5L)).thenReturn(cliente);
+        InstalacionDto dto = new InstalacionDto();
+        dto.setClienteId(5L);
+
+        assertThat(controller.guardar(dto, new org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap()))
+                .isEqualTo("redirect:/instalaciones");
+        verify(instalacionRepository, never()).save(any());
+    }
+
+    @Test
+    void rechazaInstalacionPendienteDuplicada() {
+        Cliente cliente = cliente(5L, "Nuevo", "Av. Siempre 123");
+        when(clienteService.obtenerClientePorId(5L)).thenReturn(cliente);
+        when(instalacionRepository.existsByPreClienteIdAndEstado(5L, "Pendiente")).thenReturn(true);
+        InstalacionDto dto = new InstalacionDto();
+        dto.setClienteId(5L);
+
+        assertThat(controller.guardar(dto, new org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap()))
+                .isEqualTo("redirect:/instalaciones");
+        verify(instalacionRepository, never()).save(any());
+    }
+
+    @Test
     void noEditaInstalacionQueNoEstaPendiente() {
         Instalacion existente = instalacion("Atendido");
         when(instalacionRepository.findById(1L)).thenReturn(Optional.of(existente));
@@ -115,7 +140,7 @@ class InstalacionControllerTest {
         dto.setId(1L);
         dto.setEstado("Atendido");
 
-        String view = controller.guardar(dto);
+        String view = controller.guardar(dto, new org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap());
 
         assertThat(view).isEqualTo("redirect:/instalaciones");
         verify(instalacionRepository, never()).save(any());
@@ -129,7 +154,7 @@ class InstalacionControllerTest {
         dto.setId(1L);
         dto.setEstado("En proceso");
 
-        String view = controller.guardar(dto);
+        String view = controller.guardar(dto, new org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap());
 
         assertThat(view).isEqualTo("redirect:/instalaciones");
         verify(instalacionRepository, never()).save(any());
@@ -145,12 +170,11 @@ class InstalacionControllerTest {
         dto.setId(1L);
         dto.setEstado("Atendido");
 
-        controller.guardar(dto);
+        controller.guardar(dto, new org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap());
 
         assertThat(existente.getEstado()).isEqualTo("Atendido");
         assertThat(existente.getFechaAtencion()).isNotNull();
-        assertThat(cliente.getEstado()).isEqualTo("Activo");
-        verify(clienteService).guardarCliente(cliente);
+        verify(clienteService).activarPorInstalacion(cliente.getId());
     }
 
     @Test
@@ -163,9 +187,9 @@ class InstalacionControllerTest {
         dto.setId(1L);
         dto.setEstado("Atendido");
 
-        controller.guardar(dto);
+        controller.guardar(dto, new org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap());
 
-        verify(clienteService, never()).guardarCliente(any());
+        verify(clienteService, never()).activarPorInstalacion(any());
     }
 
     @Test
@@ -178,7 +202,7 @@ class InstalacionControllerTest {
         dto.setId(1L);
         dto.setEstado("Atendido");
 
-        controller.guardar(dto);
+        controller.guardar(dto, new org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap());
 
         assertThat(existente.getFechaAtencion()).isEqualTo(fecha);
     }
