@@ -154,6 +154,17 @@ contenedor y los datos de prueba se cargan con `WISP_SEED_DEMO=true`.
 
 ---
 
+## Control de calidad y version desplegada
+
+Ejecutar `./mvnw -B verify` (en Windows: `mvnw.cmd -B verify`) para
+analizar el codigo con Checkstyle, compilar y ejecutar las pruebas.
+La configuracion inicial se encuentra en `config/checkstyle.xml`.
+El endpoint publico `/version` informa solo la revision de la imagen.
+GitHub Actions verifica que Render sirva el SHA exacto del commit despues
+del despliegue; el workflow falla si el hook no esta configurado o si no
+se confirma esa revision. La variable de repositorio opcional
+`RENDER_APP_URL` permite cambiar la URL publica que se comprueba.
+
 ## Despliegue en la nube
 
 - Imagen publicada: `alfonso02mz/wisp-app` (Docker Hub, tags `latest` y `sha-*`).
