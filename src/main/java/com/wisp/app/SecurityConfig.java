@@ -22,7 +22,7 @@ public class SecurityConfig {
                                                 .requestMatchers("/css/**", "/js/**", "/img/**", "/images/**").permitAll()
 
                                                 // Login y página de error
-                                                .requestMatchers("/login", "/acceso-denegado").permitAll()
+                                                .requestMatchers("/login", "/acceso-denegado", "/version").permitAll()
 
                                                 // Inicio y dashboard: solo ADMIN
                                                 .requestMatchers("/", "/dashboard").hasRole("ADMIN")
