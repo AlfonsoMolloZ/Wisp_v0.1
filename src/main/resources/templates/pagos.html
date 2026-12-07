@@ -60,13 +60,18 @@
               <label>Buscar:</label>
               <input type="text" id="searchInput" placeholder="Cliente, estado..." />
             </div>
-            <a href="/pagos/generar" class="btn btn-primary">
-              <span class="ph ph-currency-dollar" style="font-size:18px;"></span>
-              Generar pagos del mes
-            </a>
+            <form th:action="@{/pagos/generar}" method="post">
+              <button type="submit" class="btn btn-primary">
+                <span class="ph ph-currency-dollar" style="font-size:18px;"></span>
+                Generar pagos del mes
+              </button>
+            </form>
           </div>
         </div>
 
+        <div th:if="${error}" class="alert-error" style="margin-bottom:16px;">
+          <p th:text="${error}"></p>
+        </div>
         <div class="table-wrap">
           <table>
             <thead>
@@ -98,7 +103,7 @@
                    <a th:onclick="'verDetalle(\'/pagos/ver/' + ${pago.id} + '\')'" class="btn-icon btn-view" title="Ver" style="cursor:pointer;">
                     <span class="ph ph-eye"></span>
                   </a>
-                  <a th:href="@{/pagos/editar/{id}(id=${pago.id})}" class="btn-icon btn-edit" title="Editar">
+                  <a th:if="${pago.estado != 'Anulado'}" th:href="@{/pagos/editar/{id}(id=${pago.id})}" class="btn-icon btn-edit" title="Editar">
                     <span class="ph ph-pencil-simple"></span>
                   </a>
                 </td>

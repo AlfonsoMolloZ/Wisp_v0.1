@@ -21,4 +21,6 @@ public interface ClienteService {
 
     void suspenderCliente(Long id);
 
+    void activarPorInstalacion(Long id);
+
 }

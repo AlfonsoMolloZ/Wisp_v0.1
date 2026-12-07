@@ -133,7 +133,10 @@ class PagosServiceImplTest {
             "Pagado, Vencido, false",
             "Vencido, Pagado, true",
             "Vencido, Vencido, true",
-            "Vencido, Anulado, false"
+            "Vencido, Anulado, false",
+            "Anulado, Pagado, false",
+            "Anulado, Anulado, false",
+            "Anulado, Pendiente, false"
     })
     void validaTransicionesDeEstado(String estadoAnterior, String estadoNuevo, boolean permitido) {
         Pagos original = pago(1L, estadoAnterior);
@@ -147,6 +150,33 @@ class PagosServiceImplTest {
             assertThatThrownBy(() -> service.guardar(cambio))
                     .isInstanceOf(RuntimeException.class);
         }
+    }
+
+    @Test
+    void rechazaMontoNegativo() {
+        Pagos original = pago(1L, "Pendiente");
+        Pagos cambio = pago(1L, "Pendiente");
+        cambio.setMonto(-1.0);
+        when(pagosRepository.findById(1L)).thenReturn(Optional.of(original));
+
+        assertThatThrownBy(() -> service.guardar(cambio))
+                .isInstanceOf(IllegalArgumentException.class);
+        verify(pagosRepository, never()).save(any(Pagos.class));
+    }
+
+    @Test
+    void conservaFechasDelPeriodoOriginal() {
+        Pagos original = pago(1L, "Pendiente");
+        original.setFechaEmision(LocalDate.of(2026, 1, 1));
+        original.setFechaVencimiento(LocalDate.of(2026, 2, 1));
+        Pagos cambio = pago(1L, "Pagado");
+        when(pagosRepository.findById(1L)).thenReturn(Optional.of(original));
+        when(pagosRepository.save(original)).thenReturn(original);
+
+        service.guardar(cambio);
+
+        assertThat(original.getFechaEmision()).isEqualTo(LocalDate.of(2026, 1, 1));
+        assertThat(original.getFechaVencimiento()).isEqualTo(LocalDate.of(2026, 2, 1));
     }
 
     @Test

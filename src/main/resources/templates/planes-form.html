@@ -32,6 +32,9 @@
           </a>
         </div>
 
+        <div th:if="${error}" class="alert-error" style="margin-bottom:16px;">
+          <p th:text="${error}"></p>
+        </div>
         <div class="table-wrap" style="padding: 28px;">
 
           <form th:action="@{/planes/guardar}" th:object="${plan}" method="post">

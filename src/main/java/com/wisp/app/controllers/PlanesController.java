@@ -30,9 +30,14 @@ public class PlanesController {
     }
 
     @PostMapping("/guardar")
-    public String guardar(@ModelAttribute Planes plan) {
-        planesService.guardar(plan);
-        return "redirect:/planes";
+    public String guardar(@ModelAttribute("plan") Planes plan, Model model) {
+        try {
+            planesService.guardar(plan);
+            return "redirect:/planes";
+        } catch (IllegalArgumentException e) {
+            model.addAttribute("error", e.getMessage());
+            return "planes-form";
+        }
     }
 
     @GetMapping("/editar/{id}")

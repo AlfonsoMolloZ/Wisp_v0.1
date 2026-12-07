@@ -40,15 +40,9 @@ public class SecurityConfig {
 
                                                 // Operaciones de mantenimiento de instalaciones
                                                 .requestMatchers(
-                                                                "/instalaciones/nuevo",
-                                                                "/instalaciones/guardar",
-                                                                "/instalaciones/editar/**",
-                                                                "/instalaciones/eliminar/**",
-                                                                "/averias/nuevo",
-                                                                "/averias/guardar",
-                                                                "/averias/editar/**",
-                                                                "/averias/eliminar/**",
-                                                                "/pagos/**")
+                                                                "/instalaciones/**",
+                                                                "/averias/**",
+                                                                "/pagos", "/pagos/**")
                                                 .hasRole("ADMIN")
 
                                                 // Módulos exclusivos ADMIN

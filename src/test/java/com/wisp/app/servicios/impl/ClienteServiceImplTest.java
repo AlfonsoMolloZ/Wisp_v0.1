@@ -175,6 +175,19 @@ class ClienteServiceImplTest {
     }
 
     @Test
+    void activaClienteNuevoPorInstalacion() {
+        Cliente original = cliente(redWan());
+        original.setId(1L);
+        original.setEstado("Nuevo");
+        when(clienteRepository.findById(1L)).thenReturn(Optional.of(original));
+
+        service.activarPorInstalacion(1L);
+
+        assertThat(original.getEstado()).isEqualTo("Activo");
+        verify(clienteRepository).save(original);
+    }
+
+    @Test
     void suspenderClienteAsignaEstadoYFecha() {
         Cliente original = cliente(redWan());
         original.setId(1L);

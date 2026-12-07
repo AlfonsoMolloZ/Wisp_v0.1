@@ -9,6 +9,8 @@ import com.wisp.app.servicios.ClienteService;
 import java.time.LocalDateTime;
 
 import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
@@ -50,20 +52,32 @@ public class InstalacionController {
     }
 
     @PostMapping("/guardar")
-    public String guardar(@ModelAttribute InstalacionDto dto) {
+    @Transactional
+    public String guardar(@ModelAttribute InstalacionDto dto, RedirectAttributes redirectAttributes) {
 
         Instalacion i;
 
         // Nueva instalación
         if (dto.getId() == null) {
 
-            i = toEntity(dto);
+            Cliente cliente = dto.getClienteId() == null ? null
+                    : clienteService.obtenerClientePorId(dto.getClienteId());
+            if (cliente == null || !"Nuevo".equals(cliente.getEstado())) {
+                redirectAttributes.addFlashAttribute("error", "Seleccione un cliente nuevo válido.");
+                return "redirect:/instalaciones";
+            }
+            if (instalacionRepo.existsByPreClienteIdAndEstado(cliente.getId(), "Pendiente")) {
+                redirectAttributes.addFlashAttribute("error", "El cliente ya tiene una instalación pendiente.");
+                return "redirect:/instalaciones";
+            }
+            i = toEntity(dto, cliente);
 
             // Siempre inicia como pendiente
             i.setEstado("Pendiente");
 
             // Fecha de creación de la orden
             i.setFechaRegistro(LocalDateTime.now());
+            i.setFechaAtencion(null);
 
         } else {
 
@@ -82,6 +96,14 @@ public class InstalacionController {
                     && !"Atendido".equals(dto.getEstado())
                     && !"Anulado".equals(dto.getEstado())) {
 
+                return "redirect:/instalaciones";
+            }
+
+            Cliente cliente = i.getPreCliente();
+            if ("Atendido".equals(dto.getEstado()) && cliente != null
+                    && !"Nuevo".equals(cliente.getEstado()) && !"Pendiente".equals(cliente.getEstado())
+                    && !"Activo".equals(cliente.getEstado())) {
+                redirectAttributes.addFlashAttribute("error", "El cliente no se puede activar mediante esta instalación.");
                 return "redirect:/instalaciones";
             }
 
@@ -111,8 +133,7 @@ public class InstalacionController {
 
             if (!"Activo".equals(cliente.getEstado())) {
 
-                cliente.setEstado("Activo");
-                clienteService.guardarCliente(cliente);
+                clienteService.activarPorInstalacion(cliente.getId());
 
             }
         }
@@ -146,7 +167,7 @@ public class InstalacionController {
         return "instalaciones-info";
     }
 
-    private Instalacion toEntity(InstalacionDto dto) {
+    private Instalacion toEntity(InstalacionDto dto, Cliente cliente) {
         if (dto == null)
             return null;
 
@@ -163,15 +184,9 @@ public class InstalacionController {
         i.setFechaRegistro(dto.getFechaRegistro());
         i.setFechaAtencion(dto.getFechaAtencion());
 
-        if (dto.getClienteId() != null) {
-
-            Cliente c = clienteService.obtenerClientePorId(dto.getClienteId());
-
-            i.setPreCliente(c);
-
-            // La dirección siempre se toma del cliente
-            i.setDireccion(c.getDireccion());
-        }
+        i.setPreCliente(cliente);
+        // La dirección siempre se toma del cliente.
+        i.setDireccion(cliente.getDireccion());
 
         return i;
     }

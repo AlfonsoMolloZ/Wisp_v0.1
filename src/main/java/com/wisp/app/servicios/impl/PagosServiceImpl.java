@@ -6,6 +6,7 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.wisp.app.entity.Cliente;
 import com.wisp.app.entity.Pagos;
@@ -30,6 +31,7 @@ public class PagosServiceImpl implements PagosService {
     }
 
     @Override
+    @Transactional
     public void generarPagosMensuales() {
         LocalDate hoy = LocalDate.now();
         int mesActual = hoy.getMonthValue();
@@ -90,6 +92,7 @@ public class PagosServiceImpl implements PagosService {
     }
 
     @Override
+    @Transactional
     public Pagos guardar(Pagos pago) {
         if (pago.getId() == null) {
             throw new IllegalArgumentException("El pago no existe.");
@@ -101,31 +104,23 @@ public class PagosServiceImpl implements PagosService {
         String estadoAnterior = original.getEstado();
         String estadoNuevo = pago.getEstado();
 
-        // valiacion de regla de negocio pare del estado pendiente solo pueda pasar a
-        // pagodo y de pagado a anulado
-        if ("Pagado".equals(estadoAnterior)) {
+        // Un pago anulado es definitivo; no puede reabrirse.
+        boolean permitida = estadoAnterior != null && switch (estadoAnterior) {
+            case "Pendiente", "Vencido" -> estadoAnterior.equals(estadoNuevo) || "Pagado".equals(estadoNuevo);
+            case "Pagado" -> "Pagado".equals(estadoNuevo) || "Anulado".equals(estadoNuevo);
+            case "Anulado" -> false;
+            default -> false;
+        };
+        if (!permitida) {
+            throw new IllegalArgumentException("Transición de estado de pago no permitida.");
+        }
 
-            if (!"Pagado".equals(estadoNuevo)
-                    && !"Anulado".equals(estadoNuevo)) {
-
-                throw new RuntimeException(
-                        "Un pago realizado solo puede anularse.");
-            }
-
-        } else {
-
-            if (!estadoAnterior.equals(estadoNuevo)
-                    && !"Pagado".equals(estadoNuevo)) {
-
-                throw new RuntimeException(
-                        "Solo puede cambiar el estado a Pagado.");
-            }
-
+        if (pago.getMonto() == null || !Double.isFinite(pago.getMonto()) || pago.getMonto() < 0) {
+            throw new IllegalArgumentException("El monto debe ser un valor válido no negativo.");
         }
 
         original.setMonto(pago.getMonto());
-        original.setFechaEmision(pago.getFechaEmision());
-        original.setFechaVencimiento(pago.getFechaVencimiento());
+        // La emisión y el vencimiento pertenecen al periodo original.
         original.setFechaPago(pago.getFechaPago());
         original.setEstado(pago.getEstado());
         original.setMetodoPago(pago.getMetodoPago());
