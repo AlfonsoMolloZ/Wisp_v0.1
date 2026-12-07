@@ -4,6 +4,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+
+import java.util.List;
 
 import java.util.Optional;
 
@@ -84,6 +88,54 @@ class UsuarioServiceImplTest {
         assertThatThrownBy(() -> service.guardarUsuario(cambios))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("ya está registrado");
+    }
+
+    @Test
+    void noEliminaUltimoAdministrador() {
+        Usuario admin = usuario("admin", "hash", "ADMIN");
+        when(usuarioRepository.findById(1L)).thenReturn(Optional.of(admin));
+        when(usuarioRepository.bloquearAdministradores()).thenReturn(List.of(admin));
+
+        assertThatThrownBy(() -> service.eliminarUsuario(1L))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("administrador");
+        verify(usuarioRepository, never()).delete(any(Usuario.class));
+    }
+
+    @Test
+    void permiteEliminarAdministradorSiQuedaOtro() {
+        Usuario admin = usuario("admin", "hash", "ADMIN");
+        Usuario otro = usuario("otro", "hash", "ADMIN");
+        when(usuarioRepository.findById(1L)).thenReturn(Optional.of(admin));
+        when(usuarioRepository.bloquearAdministradores()).thenReturn(List.of(admin, otro));
+
+        service.eliminarUsuario(1L);
+
+        verify(usuarioRepository).delete(admin);
+    }
+
+    @Test
+    void impideCambiarRolDelUltimoAdministrador() {
+        Usuario admin = usuario("admin", "hash", "ADMIN");
+        admin.setId(1);
+        Usuario cambios = usuario("admin", "", "Tecnico");
+        cambios.setId(1);
+        when(usuarioRepository.findById(1L)).thenReturn(Optional.of(admin));
+        when(usuarioRepository.bloquearAdministradores()).thenReturn(List.of(admin));
+
+        assertThatThrownBy(() -> service.guardarUsuario(cambios))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("administrador");
+        assertThat(admin.getRole()).isEqualTo("ADMIN");
+        verify(usuarioRepository, never()).save(any(Usuario.class));
+    }
+
+    @Test
+    void rechazaRolNoReconocido() {
+        assertThatThrownBy(() -> service.guardarUsuario(usuario("ana", "secreta", "Otro")))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("rol");
+        verify(usuarioRepository, never()).save(any(Usuario.class));
     }
 
     private Usuario usuario(String username, String password, String role) {
